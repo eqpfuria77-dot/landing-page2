@@ -1,0 +1,505 @@
+/* ==========================================================================
+   VARIÁVEIS GLOBAIS — altere aqui para customizar cores, tamanhos e tempos
+   ========================================================================== */
+:root {
+  /* Cores base */
+  --color-bg: #050505;
+  --color-glow-blue: #3D7CFB;
+  --color-glow-blue-soft: rgba(61, 124, 251, 0.35);
+  --color-glow-purple: rgba(120, 80, 255, 0.18);
+
+  /* Cartão */
+  --card-bg: rgba(20, 20, 24, 0.55);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-radius: 28px;
+  --card-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --card-blur: 22px;
+
+  /* Textos */
+  --text-primary: #F5F6F8;
+  --text-secondary: #9A9DA6;
+  --text-footer: #6B6E76;
+
+  /* Slider */
+  --track-bg: #111114;
+  --track-border: rgba(255, 255, 255, 0.06);
+  --track-height: 64px;
+  --track-radius: 999px;
+  --fill-gradient: linear-gradient(90deg, #1C4FD6 0%, #3D7CFB 55%, #6FA8FF 100%);
+  --fill-success-gradient: linear-gradient(90deg, #16C784 0%, #2FE39C 60%, #7CFFCB 100%);
+
+  /* Handle (botão circular) */
+  --handle-size: 52px;
+  --handle-bg: linear-gradient(160deg, #ffffff 0%, #d8dde6 100%);
+  --handle-success-bg: linear-gradient(160deg, #eafff5 0%, #b8ffe0 100%);
+  --handle-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  /* Tempos e curvas de easing */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: 180ms;
+  --transition-medium: 420ms;
+  --transition-return: 620ms;
+}
+
+/* ==========================================================================
+   RESET E BASE
+   ========================================================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+               Arial, sans-serif;
+  overflow: hidden;
+  position: relative;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   GLOW DE FUNDO — camadas radiais suaves atrás do cartão
+   ========================================================================== */
+.background-glow {
+  position: fixed;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  opacity: 0.9;
+  will-change: transform, opacity;
+  animation: glowPulse 8s ease-in-out infinite;
+}
+
+.background-glow--top {
+  width: 640px;
+  height: 640px;
+  top: -220px;
+  left: 50%;
+  transform: translateX(-60%);
+  background: radial-gradient(circle, var(--color-glow-blue-soft) 0%, transparent 70%);
+}
+
+.background-glow--bottom {
+  width: 560px;
+  height: 560px;
+  bottom: -260px;
+  right: 50%;
+  transform: translateX(60%);
+  background: radial-gradient(circle, var(--color-glow-purple) 0%, transparent 70%);
+  animation-delay: 2.5s;
+}
+
+/* Pulso suave e contínuo do glow de fundo */
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.65; transform: translateX(-60%) scale(1); }
+  50%      { opacity: 1;    transform: translateX(-60%) scale(1.08); }
+}
+
+.background-glow--bottom {
+  animation-name: glowPulseAlt;
+}
+
+@keyframes glowPulseAlt {
+  0%, 100% { opacity: 0.55; transform: translateX(60%) scale(1); }
+  50%      { opacity: 0.9;  transform: translateX(60%) scale(1.1); }
+}
+
+/* ==========================================================================
+   LAYOUT — centralização total do cartão na viewport
+   ========================================================================== */
+.page-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* ==========================================================================
+   CARTÃO PRINCIPAL — glassmorphism discreto + sombra profunda
+   ========================================================================== */
+.verify-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 32px 32px;
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(var(--card-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--card-blur)) saturate(140%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  /* Transição de escala e sombra para o estado de sucesso */
+  transition: transform var(--transition-medium) var(--ease-smooth),
+              box-shadow var(--transition-medium) var(--ease-smooth);
+  animation: cardFadeIn 700ms var(--ease-smooth) both;
+}
+
+/* Fade + leve subida ao carregar a página */
+@keyframes cardFadeIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* Pequena escala no cartão quando a verificação é concluída */
+.verify-card.is-success {
+  transform: scale(1.02);
+  box-shadow: 0 30px 70px -18px rgba(22, 199, 132, 0.35),
+              0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* Ícone superior (escudo) */
+.verify-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgba(61, 124, 251, 0.12);
+  border: 1px solid rgba(61, 124, 251, 0.25);
+  margin-bottom: 20px;
+  transition: background var(--transition-medium) var(--ease-smooth),
+              border-color var(--transition-medium) var(--ease-smooth);
+}
+
+.verify-card.is-success .verify-icon {
+  background: rgba(22, 199, 132, 0.14);
+  border-color: rgba(22, 199, 132, 0.3);
+}
+
+.verify-icon svg {
+  transition: transform var(--transition-medium) var(--ease-bounce);
+}
+
+.verify-card.is-success .verify-icon svg {
+  transform: scale(1.08);
+}
+
+/* Título */
+.verify-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+/* Subtítulo */
+.verify-subtitle {
+  font-size: 14.5px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+}
+
+/* ==========================================================================
+   SLIDER — trilho, preenchimento, ícones e manípulo
+   ========================================================================== */
+.slider {
+  position: relative;
+  width: 100%;
+  height: var(--track-height);
+  border-radius: var(--track-radius);
+  background: var(--track-bg);
+  border: 1px solid var(--track-border);
+  overflow: hidden;
+  touch-action: none; /* impede rolagem/zoom da página durante o arraste */
+  user-select: none;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: box-shadow var(--transition-medium) var(--ease-smooth);
+}
+
+/* Brilho extra no trilho quando a verificação é concluída */
+.slider.is-success {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35),
+              0 0 26px 2px rgba(22, 199, 132, 0.45);
+}
+
+/* Preenchimento azul que cresce durante o arraste */
+.slider__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  background: var(--fill-gradient);
+  border-radius: var(--track-radius);
+  will-change: width;
+  /* Sem transição no width durante o drag (JS controla em tempo real);
+     a transição entra apenas na animação de retorno, controlada via classe abaixo */
+}
+
+.slider__fill.is-returning {
+  transition: width var(--transition-return) var(--ease-smooth);
+}
+
+.slider.is-success .slider__fill {
+  background: var(--fill-success-gradient);
+}
+
+/* Texto central do trilho ("Arraste para verificar") */
+.slider__track-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity var(--transition-fast) ease, color var(--transition-medium) ease;
+  z-index: 1;
+}
+
+.slider.is-success .slider__track-label {
+  color: #eafff5;
+}
+
+/* Emojis fixos nas laterais do trilho */
+.slider__icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.85;
+  z-index: 0;
+  filter: grayscale(0.1);
+  transition: opacity var(--transition-medium) ease, transform var(--transition-medium) var(--ease-smooth);
+}
+
+.slider__icon--left {
+  left: 20px;
+}
+
+.slider__icon--right {
+  right: 20px;
+}
+
+/* O olho desaparece suavemente conforme o botão se aproxima / avança */
+.slider.is-dragging .slider__icon--left,
+.slider.is-success .slider__icon--left {
+  opacity: 0.25;
+}
+
+/* O alvo "pulsa" discretamente quando a verificação é concluída */
+.slider.is-success .slider__icon--right {
+  transform: translateY(-50%) scale(1.2);
+  opacity: 1;
+}
+
+/* Botão / manípulo circular arrastável */
+.slider__handle {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: var(--handle-size);
+  height: var(--handle-size);
+  transform: translateY(-50%);
+  border-radius: 50%;
+  border: none;
+  background: var(--handle-bg);
+  box-shadow: var(--handle-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  z-index: 2;
+  will-change: left, transform, box-shadow;
+  /* Transição suave apenas quando NÃO está sendo arrastado (drag é 1:1 com o ponteiro) */
+  transition: box-shadow var(--transition-fast) ease,
+              transform var(--transition-fast) var(--ease-bounce);
+}
+
+.slider__handle.is-returning {
+  transition: left var(--transition-return) var(--ease-smooth),
+              box-shadow var(--transition-fast) ease;
+}
+
+.slider__handle:active,
+.slider__handle.is-dragging {
+  cursor: grabbing;
+}
+
+/* Glow azul ao redor do botão (halo pulsante via box-shadow) */
+.slider__handle-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 0 var(--color-glow-blue-soft);
+  transition: box-shadow var(--transition-fast) ease;
+  pointer-events: none;
+}
+
+.slider.is-dragging .slider__handle-glow {
+  box-shadow: 0 0 22px 6px var(--color-glow-blue-soft);
+}
+
+.slider.is-success .slider__handle-glow {
+  box-shadow: 0 0 26px 8px rgba(22, 199, 132, 0.55);
+}
+
+/* Hover discreto no botão (desktop) */
+.slider__handle:hover .slider__handle-glow {
+  box-shadow: 0 0 14px 3px var(--color-glow-blue-soft);
+}
+
+/* Conteúdo interno do botão (seta / check) */
+.slider__handle-content {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1f;
+  transition: transform var(--transition-medium) var(--ease-bounce),
+              opacity var(--transition-fast) ease;
+}
+
+/* Estado de sucesso: botão muda de cor e a seta vira um check */
+.slider.is-success .slider__handle {
+  background: var(--handle-success-bg);
+}
+
+.slider.is-success .slider__handle-content {
+  transform: scale(1.15);
+}
+
+/* Pequeno "bounce" de confirmação no botão ao concluir */
+.slider__handle.bounce-success {
+  animation: handleBounce 520ms var(--ease-bounce);
+}
+
+@keyframes handleBounce {
+  0%   { transform: translateY(-50%) scale(1); }
+  35%  { transform: translateY(-50%) scale(1.18); }
+  60%  { transform: translateY(-50%) scale(0.94); }
+  100% { transform: translateY(-50%) scale(1); }
+}
+
+/* ==========================================================================
+   RODAPÉ DO CARTÃO
+   ========================================================================== */
+.verify-footer {
+  margin-top: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-footer);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity var(--transition-medium) ease, color var(--transition-medium) ease;
+}
+
+.verify-footer__arrow {
+  display: inline-block;
+  animation: arrowNudge 1.6s ease-in-out infinite;
+}
+
+/* Pequeno movimento contínuo da seta indicando a direção do arraste */
+@keyframes arrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(4px); }
+}
+
+.verify-card.is-success .verify-footer {
+  opacity: 0.4;
+}
+
+.verify-card.is-success .verify-footer__arrow {
+  animation: none;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE — tablets e smartphones
+   ========================================================================== */
+@media (max-width: 480px) {
+  .verify-card {
+    max-width: 100%;
+    padding: 32px 22px 26px;
+    border-radius: 22px;
+  }
+
+  .verify-title {
+    font-size: 21px;
+  }
+
+  .verify-subtitle {
+    font-size: 13.5px;
+    margin-bottom: 26px;
+  }
+
+  :root {
+    --track-height: 58px;
+    --handle-size: 46px;
+  }
+
+  .slider__icon {
+    font-size: 17px;
+  }
+
+  .slider__icon--left {
+    left: 16px;
+  }
+
+  .slider__icon--right {
+    right: 16px;
+  }
+
+  .slider__track-label {
+    font-size: 12px;
+  }
+
+  .background-glow--top,
+  .background-glow--bottom {
+    width: 420px;
+    height: 420px;
+  }
+}
+
+@media (max-width: 340px) {
+  .slider__track-label {
+    display: none; /* evita quebra de layout em telas muito estreitas */
+  }
+}
+
+/* Telas maiores (tablets em modo paisagem / desktops largos) */
+@media (min-width: 900px) {
+  .verify-card {
+    max-width: 440px;
+    padding: 44px 36px 36px;
+  }
+}
+
+/* Respeita preferência de usuários que reduzem movimento */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

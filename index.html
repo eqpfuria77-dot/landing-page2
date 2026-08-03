@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Verificação • Slide para Completar</title>
+  <meta name="description" content="Tela de verificação premium com slider de arrastar para confirmar." />
+
+  <!-- Folha de estilos externa -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Glow de fundo decorativo -->
+  <div class="background-glow background-glow--top"></div>
+  <div class="background-glow background-glow--bottom"></div>
+
+  <!-- Wrapper que centraliza o cartão na tela -->
+  <main class="page-wrapper">
+
+    <!-- Cartão principal de verificação -->
+    <section class="verify-card" id="verifyCard">
+
+      <!-- Ícone de escudo / selo no topo do cartão -->
+      <div class="verify-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5V11C4 16.55 7.84 21.74 12 23C16.16 21.74 20 16.55 20 11V5L12 2Z"
+                stroke="url(#shieldGradient)" stroke-width="1.5" stroke-linejoin="round"/>
+          <path class="verify-icon__check" d="M8.5 12.5L11 15L15.5 9" stroke="url(#shieldGradient)"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="shieldGradient" x1="4" y1="2" x2="20" y2="23" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#5B9CFF"/>
+              <stop offset="1" stop-color="#3D7CFB"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Título e subtítulo -->
+      <h1 class="verify-title">Verificação</h1>
+      <p class="verify-subtitle">Deslize para completar o encaixe</p>
+
+      <!-- Componente slider de arrastar -->
+      <div class="slider" id="slider">
+
+        <!-- Preenchimento colorido que cresce conforme o arraste -->
+        <div class="slider__fill" id="sliderFill"></div>
+
+        <!-- Texto central do trilho -->
+        <span class="slider__track-label" id="sliderLabel">Arraste para verificar</span>
+
+        <!-- Emoji fixo do lado esquerdo do trilho -->
+        <span class="slider__icon slider__icon--left" aria-hidden="true">👀</span>
+
+        <!-- Alvo fixo do lado direito do trilho -->
+        <span class="slider__icon slider__icon--right" aria-hidden="true">🎯</span>
+
+        <!-- Botão / manípulo arrastável -->
+        <button class="slider__handle" id="sliderHandle" type="button" aria-label="Arraste para verificar">
+          <span class="slider__handle-glow"></span>
+          <span class="slider__handle-content" id="sliderHandleContent">→</span>
+        </button>
+      </div>
+
+      <!-- Indicação inferior de instrução -->
+      <p class="verify-footer">ARRASTE PARA A DIREITA <span class="verify-footer__arrow">→</span></p>
+
+    </section>
+  </main>
+
+  <!-- Script externo, sem lógica inline -->
+  <script src="script.js"></script>
+</body>
+</html>
