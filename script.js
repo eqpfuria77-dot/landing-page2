@@ -11,7 +11,7 @@
   /* ==========================================================================
      CONFIGURAÇÃO — altere a URL de redirecionamento aqui
      ========================================================================== */
-  const REDIRECT_URL = "https://t.me/TainaPrivacy_Bot";
+  const REDIRECT_URL = "https://t.me/jenycavalo_bot";
 
   /* Tempo (em ms) de espera após concluir a verificação antes de redirecionar */
   const REDIRECT_DELAY = 800;
